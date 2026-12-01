@@ -18,6 +18,7 @@ def _base() -> KbSet:
         source="test",
         source_url="https://example.test/base.json",
         fetched_at=datetime(2026, 12, 1, tzinfo=UTC),
+        source_updated_at=datetime(2026, 12, 1, 1, tzinfo=UTC),
         champions=[],
         items=[],
         augments=[],
@@ -32,6 +33,7 @@ def _comps() -> KbComps:
         source="test",
         source_url="https://example.test/comps.json",
         fetched_at=datetime(2026, 12, 1, tzinfo=UTC),
+        source_updated_at=datetime(2026, 12, 1, 2, tzinfo=UTC),
         comps=[],
     )
 
@@ -71,6 +73,7 @@ def test_build_kb_package(tmp_path: Path) -> None:
     assert manifest.kbVersion == 2026120101
     assert manifest.setNumber == 19
     assert manifest.gamePatch == "19.1"
+    assert manifest.dataUpdatedAt == datetime(2026, 12, 1, 2, tzinfo=UTC)
 
     expected = {"augments.json", "champions.json", "comps.json", "items.json", "rules.json", "traits.json"}
     assert {file.path for file in manifest.files} == expected

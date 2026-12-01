@@ -8,6 +8,7 @@ from tft_fire.kb.datatft import normalize_set, parse_season_urls, pick_season_ur
 from tft_fire.kb.models import KbSet
 
 RAW = {
+    "databaseUpdateTime": 1795877915054,
     "heros19": [
         {
             "key": "DA_Test19",
@@ -139,6 +140,7 @@ def test_normalize_set() -> None:
 
     assert kb.set_number == 19
     assert kb.season == "19"
+    assert kb.source_updated_at is not None
     assert kb.counts["champions"] == 1
     assert kb.counts["items"] == 3
     assert kb.counts["augments"] == 3

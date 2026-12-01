@@ -18,7 +18,7 @@ META = {
         }
     ],
     "metaStats": {
-        "metadata": {"patch": "19.pbe.1126"},
+        "metadata": {"patch": "19.pbe.1126", "timestamp": "2026-12-01T02:04:40.130Z"},
         "winShare": {"compositions": [{"slug": "jazz", "wins": 100}]},
     },
 }
@@ -91,6 +91,7 @@ def test_normalize_comps() -> None:
         fetched_at=datetime(2026, 12, 1, tzinfo=UTC),
     )
     assert kb.patch == "19.pbe.1126"
+    assert kb.source_updated_at is not None
     assert kb.counts["comps"] == 1
     assert kb.counts["with_detail"] == 1
 

@@ -34,8 +34,8 @@ def main() -> int:
     parser.add_argument(
         "--kb-version",
         type=int,
-        default=int(datetime.now(UTC).strftime("%Y%m%d")) * 100 + 1,
-        help="monotonic integer; defaults to YYYYMMDD01",
+        default=int(datetime.now(UTC).strftime("%Y%m%d%H%M")),
+        help="monotonic integer; defaults to YYYYMMDDHHMM (minute granularity for hotfixes)",
     )
     parser.add_argument("--min-app-version", default=None)
     parser.add_argument("--published-at", default=None, help="ISO timestamp (default: now)")
@@ -85,7 +85,8 @@ def main() -> int:
     )
 
     print(
-        f"KB {manifest.kbVersion} set {manifest.setNumber} patch {manifest.gamePatch}: "
+        f"KB {manifest.kbVersion} set {manifest.setNumber} patch {manifest.gamePatch} "
+        f"dataUpdatedAt {manifest.dataUpdatedAt}: "
         f"{len(manifest.files)} files, {sum(file.size for file in manifest.files)} bytes"
     )
     print(f"wrote {out_dir} (manifest: {Path(args.out) / 'manifest.json'})")

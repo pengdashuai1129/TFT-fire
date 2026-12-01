@@ -26,6 +26,7 @@ class KbManifest(BaseModel):
     setNumber: int
     gamePatch: str | None = None
     publishedAt: datetime
+    dataUpdatedAt: datetime | None = None
     files: list[KbManifestFile] = Field(default_factory=list)
 
 
@@ -79,12 +80,14 @@ def build_kb_package(
         _write_json(target, payload)
         files.append(KbManifestFile(path=name, size=target.stat().st_size, sha256=_sha256(target)))
 
+    source_times = [value for value in (base.source_updated_at, comps.source_updated_at) if value is not None]
     manifest = KbManifest(
         minAppVersion=min_app_version,
         kbVersion=kb_version,
         setNumber=base.set_number,
         gamePatch=comps.patch,
         publishedAt=published_at or datetime.now(UTC),
+        dataUpdatedAt=max(source_times) if source_times else None,
         files=files,
     )
     _write_json(out_dir / "manifest.json", manifest.model_dump(mode="json"))

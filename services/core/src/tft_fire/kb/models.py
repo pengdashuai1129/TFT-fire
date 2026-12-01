@@ -75,6 +75,7 @@ class KbSet(BaseModel):
     source: str
     source_url: str
     fetched_at: datetime
+    source_updated_at: datetime | None = None
     counts: dict[str, int] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     champions: list[KbChampion]
@@ -169,6 +170,7 @@ class KbComps(BaseModel):
     source: str
     source_url: str
     fetched_at: datetime
+    source_updated_at: datetime | None = None
     counts: dict[str, int] = Field(default_factory=dict)
     warnings: list[str] = Field(default_factory=list)
     comps: list[KbComp]

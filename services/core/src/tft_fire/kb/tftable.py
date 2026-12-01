@@ -68,6 +68,16 @@ def _int(value: Any) -> int | None:
     return value if isinstance(value, int) else None
 
 
+def _iso_datetime(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
+
+
 def _names(card: dict[str, Any], composition: dict[str, Any]) -> dict[str, str]:
     names: dict[str, str] = {}
     titles = composition.get("titles") or {}
@@ -240,6 +250,7 @@ def normalize_comps(
         source="tftable",
         source_url=source_url,
         fetched_at=fetched_at or datetime.now(UTC),
+        source_updated_at=_iso_datetime(metadata.get("timestamp")),
         counts={"comps": len(comps), "with_detail": sum(1 for comp in comps if comp.variants), "warnings": len(warnings)},
         warnings=warnings,
         comps=comps,

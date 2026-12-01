@@ -9,8 +9,9 @@
 - ✅ 设计定稿：规则 DSL、数据融合矩阵、性能预算、标定、降级/赛季空窗、ADR
 - ✅ C1：datatft 基础层爬虫（2026-12-01 实跑：94 棋子 / 156 装备 / 357 海克斯 / 49 羁绊，0 警告）
 - ✅ C2：tftable 29 套阵容全详情；tftactics 33 套阵容（tier + 站位）
-- ✅ C3：KB 包 `2026120101`（7 文件，933,657 bytes，manifest + sha256）
-- 🔜 **下一项：C4 Core KB 加载（或先做 A1 截屏）**
+- ✅ C3：KB 包（7 文件，manifest + sha256；版本精确到分钟，支持热补）
+- ✅ 热补设计：`dataUpdatedAt` + 30–60 分钟检查频率 + [hotfix-runbook](hotfix-runbook.md)
+- 🔜 **下一项：C4 Core KB 加载 → C5 客户端热补更新器**
 
 ## 阶段 A：采集与调试基础设施（M1 前置）
 
@@ -40,7 +41,8 @@
 | C2 | 攻略层爬虫 | tftable SSR + 详情；tftactics bundle AST | — | ✅ tftable 29/29 详情；tftactics 33 套（tier + 站位） | M | ✅ |
 | C3 | build_kb | 基础层 + 攻略层 + `rules.json` → manifest + sha256 | C1/C2 | ✅ 7 文件 KB 包，sha256 校验通过 | M | ✅ |
 | C4 | Core KB 加载 | 只读 active 目录、pydantic 模型、Repository | C3 | 断网读内置基线 | S | 🔜 |
-| C5 | Main KB 更新器 | manifest 比对、staging、原子切换、回滚、reload | C4 | 改版本号自动更新；失败回滚 | M | ⬜ |
+| C5 | Main KB 更新器（热补） | manifest 比对、staging、sha256、原子切换、回滚、reload；启动/30–60min/对局结束/patch 变化检查 | C4 | 源站更新后 ≤60 分钟自动更新；手动即时 | M | ⬜ |
+| C5.1 | 发布侧热补流水线 | 定时 crawler + build_kb + 上传 + manifest；执行 [hotfix-runbook](hotfix-runbook.md) | C3 | 发布侧 15 分钟内产出新版本 | S | ⬜ |
 | C6 | 规则解释器 | 白名单 DSL 求值、`DecisionService`、模板解释 | C3 | 规则回放测试通过；补丁只发 KB | M | ⬜ |
 | C7 | 持久化 | SQLAlchemy + Alembic；`match` / `suggestion` / `feedback` | B3 | 一局结束落库 | S | ⬜ |
 | C8 | 本局阵容选择 UI | 3 个推荐 + 手动；用户优先 | C4 | ②③ 建议有依据 | S | ⬜ |

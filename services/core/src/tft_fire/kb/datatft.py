@@ -84,6 +84,12 @@ def _aliases(*groups: Any) -> list[str]:
     return result
 
 
+def _epoch_ms(value: Any) -> datetime | None:
+    if isinstance(value, (int, float)):
+        return datetime.fromtimestamp(value / 1000, tz=UTC)
+    return None
+
+
 def _split_ids(value: Any) -> list[int]:
     if value is None or value == "":
         return []
@@ -314,6 +320,7 @@ def normalize_set(
         source="datatft",
         source_url=source_url,
         fetched_at=fetched_at or datetime.now(UTC),
+        source_updated_at=_epoch_ms(raw.get("databaseUpdateTime")),
         counts={
             "champions": len(champions),
             "items": len(items),
