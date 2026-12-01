@@ -63,7 +63,11 @@ def main() -> int:
         schema = model.model_json_schema(by_alias=True)
         strip_nested_titles(schema)
         target = out_dir / f"{model.__name__}.schema.json"
-        target.write_text(json.dumps(schema, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        target.write_text(
+            json.dumps(schema, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
         print(f"wrote {target}")
 
     return 0
