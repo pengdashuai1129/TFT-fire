@@ -10,6 +10,8 @@ const generated = spawnSync(process.execPath, [join(root, 'scripts', 'gen-protoc
 })
 if (generated.status !== 0) process.exit(generated.status ?? 1)
 
+// Content-based comparison avoids the "racily clean" false positive that
+// `git status` reports right after the generator rewrites an identical file.
 const diff = spawnSync('git', ['diff', '--exit-code', '--', 'packages/protocol'], {
   cwd: root,
   stdio: 'inherit',
@@ -21,12 +23,14 @@ if (diff.status !== 0) {
   process.exit(1)
 }
 
-const status = spawnSync('git', ['status', '--porcelain', '--', 'packages/protocol'], {
-  cwd: root,
-  encoding: 'utf8',
-})
-if (status.stdout.trim()) {
-  console.error('protocol: untracked or modified generated files:\n' + status.stdout)
+const untracked = spawnSync(
+  'git',
+  ['ls-files', '--others', '--exclude-standard', '--', 'packages/protocol'],
+  { cwd: root, encoding: 'utf8' }
+)
+if (untracked.status !== 0) process.exit(untracked.status ?? 1)
+if (untracked.stdout.trim()) {
+  console.error('protocol: untracked generated files:\n' + untracked.stdout)
   process.exit(1)
 }
 
