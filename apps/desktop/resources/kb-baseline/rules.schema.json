@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tft-fire.local/schemas/rules.schema.json",
+  "title": "TFT-fire rules",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "rules"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "setNumber": { "type": ["integer", "null"] },
+    "patch": { "type": ["string", "null"] },
+    "rules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/rule" }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "string",
+      "enum": [
+        "stage.phase",
+        "stage.round",
+        "gold",
+        "level",
+        "hp",
+        "streak",
+        "comp.slug",
+        "augment.count",
+        "item.component.count"
+      ]
+    },
+    "op": {
+      "type": "string",
+      "enum": ["eq", "ne", "gt", "gte", "lt", "lte", "in", "not_in", "contains", "exists"]
+    },
+    "value": {
+      "type": ["number", "string", "boolean", "array", "null"]
+    },
+    "condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["field", "op"],
+          "properties": {
+            "field": { "$ref": "#/$defs/field" },
+            "op": { "$ref": "#/$defs/op" },
+            "value": { "$ref": "#/$defs/value" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/condition" }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not"],
+          "properties": {
+            "not": { "$ref": "#/$defs/condition" }
+          }
+        }
+      ]
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title", "reason", "priority", "confidence"],
+      "properties": {
+        "kind": { "enum": ["augment", "item", "economy", "comp", "generic"] },
+        "title": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "minLength": 1 },
+        "priority": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "requiresComp": { "type": "boolean", "default": false }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "when", "then"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$" },
+        "when": { "$ref": "#/$defs/condition" },
+        "then": { "$ref": "#/$defs/action" }
+      }
+    }
+  }
+}

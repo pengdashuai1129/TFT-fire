@@ -11,6 +11,8 @@ files:
 extraResources:
   - from: resources/icon.png
     to: icon.png
+  - from: resources/kb-baseline
+    to: kb-baseline
   - from: ../../services/core/dist/tft-fire-core
     to: backend
 

@@ -24,6 +24,7 @@ jobs:
 
       - run: uv sync --project services/core --extra dev
 
+      - run: npm run version:check
       - run: npm run protocol:check
       - run: npm run typecheck
       - run: npm run lint:js

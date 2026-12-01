@@ -23,6 +23,7 @@
     "type:py": "cd services/core && uv run mypy",
     "protocol:gen": "node scripts/gen-protocol.mjs",
     "protocol:check": "node scripts/check-protocol.mjs",
+    "version:check": "node scripts/check-versions.mjs",
     "lint:js": "npm run lint --workspace @tft-fire/desktop",
     "lint": "npm run lint:js && npm run lint:py",
     "format": "prettier --write .",

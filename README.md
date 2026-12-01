@@ -2,7 +2,14 @@
 
 只读、只建议、不替用户操作的云顶之弈实时指导叠加层（Windows）。
 
-设计见 [docs/设计.md](docs/设计.md)，架构见 [docs/架构.md](docs/架构.md)。
+文档入口：
+
+- [设计.md](docs/设计.md)：产品、边界、数据策略
+- [架构.md](docs/架构.md)：分层、契约、数据融合、性能、目录
+- [rules-dsl.md](docs/rules-dsl.md)：规则 DSL
+- [adr/](docs/adr/)：关键决策记录
+- [measurements/](docs/measurements/)：数据源实测快照
+- [research/](docs/research/)：参考项目调研
 
 ## 环境要求
 
@@ -38,6 +45,7 @@ npm run dev
 | `npm run test:py`        | 后端集成测试（真实启动 sidecar）        |
 | `npm run protocol:gen`   | pydantic → JSON Schema → TS 类型        |
 | `npm run protocol:check` | 契约漂移检查（CI 使用）                 |
+| `npm run version:check`  | 三处版本号一致性检查                    |
 | `npm run build:sidecar`  | PyInstaller 打包 Python sidecar         |
 | `npm run package`        | sidecar + NSIS 安装包（自动走国内镜像） |
 
@@ -77,6 +85,7 @@ docs/                设计与架构文档
 - [x] FastAPI sidecar：握手（动态端口 + token）、`/health`、`/v1/state`、`/v1/frames`、WS 事件
 - [x] 主进程工程化：日志、配置迁移、预检、崩溃捕获、IPC 拆分
 - [x] 契约：pydantic → JSON Schema → TS + 漂移检查
+- [x] 规则 DSL：`rules.json` + `rules.schema.json` + schema 校验测试
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS

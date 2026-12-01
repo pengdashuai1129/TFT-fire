@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "setNumber": 19,
+  "patch": "19.1",
+  "rules": [
+    {
+      "id": "economy.hold-50-before-4",
+      "when": {
+        "all": [
+          { "field": "stage.phase", "op": "lt", "value": 4 },
+          { "field": "gold", "op": "gte", "value": 50 },
+          { "field": "hp", "op": "gte", "value": 40 }
+        ]
+      },
+      "then": {
+        "kind": "economy",
+        "title": "存钱，不 D 牌",
+        "reason": "4-1 前保持 50 金吃满利息，血量安全。",
+        "priority": 60,
+        "confidence": 0.8
+      }
+    },
+    {
+      "id": "economy.roll-down-when-low-hp",
+      "when": {
+        "all": [
+          { "field": "stage.phase", "op": "gte", "value": 4 },
+          { "field": "hp", "op": "lt", "value": 30 },
+          { "field": "gold", "op": "gte", "value": 30 }
+        ]
+      },
+      "then": {
+        "kind": "economy",
+        "title": "D 到战力",
+        "reason": "血量进入危险区，留钱没有意义。",
+        "priority": 90,
+        "confidence": 0.7
+      }
+    },
+    {
+      "id": "item.complete-bis-when-three-components",
+      "when": {
+        "all": [
+          { "field": "comp.slug", "op": "exists" },
+          { "field": "item.component.count", "op": "gte", "value": 3 }
+        ]
+      },
+      "then": {
+        "kind": "item",
+        "title": "优先合成本局 carry 的核心装备",
+        "reason": "散件 ≥3，先锁 carry 的 BiS，避免装备栏卡满。",
+        "priority": 70,
+        "confidence": 0.6,
+        "requiresComp": true
+      }
+    }
+  ]
+}
