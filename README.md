@@ -28,18 +28,20 @@ npm run dev
 
 ## 常用命令
 
-| 命令                     | 作用                              |
-| ------------------------ | --------------------------------- |
-| `npm run dev`            | 启动 Electron（自动拉起 sidecar） |
-| `npm run build`          | 构建 main / preload / renderer    |
-| `npm run typecheck`      | TypeScript 类型检查               |
-| `npm run lint`           | ESLint + ruff                     |
-| `npm run format:check`   | Prettier 检查                     |
-| `npm run test:py`        | 后端集成测试（真实启动 sidecar）  |
-| `npm run protocol:gen`   | pydantic → JSON Schema → TS 类型  |
-| `npm run protocol:check` | 契约漂移检查（CI 使用）           |
-| `npm run build:sidecar`  | PyInstaller 打包 Python sidecar   |
-| `npm run package`        | sidecar + NSIS 安装包             |
+| 命令                     | 作用                                    |
+| ------------------------ | --------------------------------------- |
+| `npm run dev`            | 启动 Electron（自动拉起 sidecar）       |
+| `npm run build`          | 构建 main / preload / renderer          |
+| `npm run typecheck`      | TypeScript 类型检查                     |
+| `npm run lint`           | ESLint + ruff                           |
+| `npm run format:check`   | Prettier 检查                           |
+| `npm run test:py`        | 后端集成测试（真实启动 sidecar）        |
+| `npm run protocol:gen`   | pydantic → JSON Schema → TS 类型        |
+| `npm run protocol:check` | 契约漂移检查（CI 使用）                 |
+| `npm run build:sidecar`  | PyInstaller 打包 Python sidecar         |
+| `npm run package`        | sidecar + NSIS 安装包（自动走国内镜像） |
+
+安装包输出：`dist/app/TFT-fire-<version>-setup.exe`。
 
 ## 单独调试后端
 
@@ -77,7 +79,7 @@ docs/                设计与架构文档
 - [x] 契约：pydantic → JSON Schema → TS + 漂移检查
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
-- [x] 打包链路：PyInstaller sidecar + electron-builder NSIS 配置
-- [ ] NSIS 安装包实测
+- [x] 打包链路：PyInstaller sidecar + electron-builder NSIS
+- [x] NSIS 安装包实测（`dist/app/TFT-fire-0.1.0-setup.exe`）
 - [ ] 连续截屏 / 识别管线
 - [ ] KB 抓取与更新器
