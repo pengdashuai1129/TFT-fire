@@ -6,6 +6,7 @@
 
 - [设计.md](docs/设计.md)：产品、边界、数据策略
 - [架构.md](docs/架构.md)：分层、契约、数据融合、性能、目录
+- [ROADMAP.md](docs/ROADMAP.md)：逐项推进表与当前进度
 - [rules-dsl.md](docs/rules-dsl.md)：规则 DSL
 - [adr/](docs/adr/)：关键决策记录
 - [measurements/](docs/measurements/)：数据源实测快照
