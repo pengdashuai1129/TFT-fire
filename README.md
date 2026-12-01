@@ -87,6 +87,7 @@ docs/                设计与架构文档
 - [x] 主进程工程化：日志、配置迁移、预检、崩溃捕获、IPC 拆分
 - [x] 契约：pydantic → JSON Schema → TS + 漂移检查
 - [x] 规则 DSL：`rules.json` + `rules.schema.json` + schema 校验测试
+- [x] C1 datatft 基础层爬虫：赛季 JSON 定位 → 归一化 KB（pydantic 校验）
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS
