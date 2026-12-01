@@ -22,6 +22,7 @@
 | 海克斯：品阶、可出回合、描述 | 识别“掉纹章”的海克斯、给阵容打标签 | ✅ 基础数据；标签待补 |
 | 阵容：核心棋子、变体/站位、装备优先级矩阵 | 阵容评分与 BiS 分配 | ✅ tftable 29 套 |
 | 阵容纹章数据：每套阵容的纹章平均名次、出现率、最佳携带者 | 纹章价值与携带者选择 | ✅ tftable `specialGroups.emblems`（KB 已收录 159 条） |
+| **神器/纹章 × 阵容适配度** | 直接给“这个纹章/神器配哪套阵容强多少”、“给谁”、搭配哪两件 | ✅ tftable `/item-tierlist`：21 神器 + 19 纹章、111 条 placement，已进 `item_tierlist.json` |
 | 阵容 tier / 站位 | tftactics 的 tier 与 p1–p28 | ✅ 33 套 |
 | 模式/城邦规则（如三纹章局） | 识别特殊规则与额外纹章来源 | ⏳ 待加 `modes.json` |
 | 规则表 `rules.json` | 阈值、优先级、降级策略 | ✅ 已有 |
@@ -123,6 +124,23 @@ EV_reforge = E[V(random_emblem | comp, stage)] - V(current) - reforge_cost
 3. 最后处理剩余散件与合成路线。
 
 数据来自阵容的 `item_priorities`（Core/Important/Optional/HighFrequency）与棋子 `recommended_items`。
+
+### 3.6 神器/纹章 × 阵容适配度（item-tierlist）
+
+tftable `/item-tierlist` 直接给出“某件神器/纹章 → 哪套阵容更强、给谁、搭配哪两件”的统计，KB 已收录为 `item_tierlist.json`：
+
+- `tabs.artifacts` / `tabs.emblems` / `tabs.anima-items`
+- 每条 placement：`comp_id`、`strength`（已翻成正数，越大越好）、`carrier_unit_id`、`pair_item_ids`
+- scope：`window_hours`（目前 24h）、`min_sample`（50）、`max_comps_per_artifact`（3）、`generated_at`
+
+用法：
+
+1. **早期定义型**（2–3 阶段拿到神器/纹章）：按 `strength` 对当前 set 的阵容排序，过滤掉当前经济/等级不可达的阵容，取 Top 3；直接输出“转哪套 + 给谁 + 另外两件出什么”。
+2. **中后期补强型**：把 `strength` 作为 `emblem_fit`/`item_fit` 的先验；纹章还要叠加“能否补档位”的 `ΔV`，神器则看载体与装备位机会成本。
+3. **重铸/三纹章**：`tabs.emblems` 的 strength 是 `V_comp` 的直接先验；弱纹章可结合重铸 EV 判断。
+4. **置信度**：24h 窗口 + 最小样本 50 + 每件最多 3 套阵容，噪声不小；`generated_at` 过旧或样本不足时降权，不硬推。
+
+**实例**：开局海克斯/神器开出「枯萎宝珠」→ 数据给出 `bodyguard_renata`，strength 0.6533，载体 `DA_RenataGlasc19`，搭配 `DA_ArchangelsStaff` + `DA_HextechGunblade`。如果当前经济/等级可达，就可以直接定阵护卫列娜塔，并把这件神器当第 3 件给 Renata。
 
 ## 4. 规则与计算的分工
 

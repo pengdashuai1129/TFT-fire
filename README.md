@@ -53,6 +53,7 @@ npm run dev
 | `npm run crawl:datatft`   | 基础层：datatft 赛季 JSON → KB          |
 | `npm run crawl:tftable`   | 攻略层：tftable 阵容/装备优先级         |
 | `npm run crawl:tftactics` | 攻略层：tftactics 阵容 tier + 站位      |
+| `npm run crawl:tierlist`  | 神器/纹章 × 阵容适配度（item-tierlist） |
 | `npm run build:kb`        | 生成带 manifest 的 KB 包到 `dist/kb/`   |
 | `npm run build:sidecar`   | PyInstaller 打包 Python sidecar         |
 | `npm run package`         | sidecar + NSIS 安装包（自动走国内镜像） |
@@ -107,6 +108,7 @@ docs/                设计与架构文档
 - [x] C4 Core 加载 KB（sha256 校验 + status/reload API）
 - [x] C5 客户端热补更新（启动/30–60 分钟/手动，原子切换 + Core 热加载）
 - [x] 纹章数据：22 个纹章装备中 21 个映射到羁绊；159 条阵容纹章统计
+- [x] 神器/纹章适配度：21 神器 + 19 纹章、111 条 placement（`item_tierlist.json`）
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS

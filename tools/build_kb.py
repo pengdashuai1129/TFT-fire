@@ -63,6 +63,9 @@ def main() -> int:
     tftactics_path = in_dir / "tftactics_comps.json"
     if tftactics_path.exists():
         extra_files["tftactics_comps.json"] = read_json(tftactics_path)
+    tierlist_path = in_dir / "item_tierlist.json"
+    if tierlist_path.exists():
+        extra_files["item_tierlist.json"] = read_json(tierlist_path)
 
     out_dir = Path(args.out) / str(args.kb_version)
     manifest = build_kb_package(

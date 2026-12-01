@@ -55,17 +55,22 @@ class KbService:
         if bundle is None:
             return KbStatus(loaded=False, error=self._error)
         manifest = bundle.manifest
+        counts = {
+            "champions": len(bundle.champions),
+            "items": len(bundle.items),
+            "augments": len(bundle.augments),
+            "traits": len(bundle.traits),
+            "comps": len(bundle.comps.comps),
+        }
+        if bundle.item_tierlist is not None:
+            counts["item_tierlist_rows"] = sum(
+                len(rows) for rows in bundle.item_tierlist.tabs.values()
+            )
         return KbStatus(
             loaded=True,
             kb_version=manifest.kbVersion,
             set_number=manifest.setNumber,
             game_patch=manifest.gamePatch,
             data_updated_at=manifest.dataUpdatedAt,
-            counts={
-                "champions": len(bundle.champions),
-                "items": len(bundle.items),
-                "augments": len(bundle.augments),
-                "traits": len(bundle.traits),
-                "comps": len(bundle.comps.comps),
-            },
+            counts=counts,
         )

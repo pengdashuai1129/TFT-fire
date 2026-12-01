@@ -28,6 +28,15 @@ npm run crawl:tftactics
 - 数据以 `JSON.parse('[...]')` 内嵌在 `main.*.chunk.js`，用 acorn AST 提取，不需要 Playwright。
 - 输出：`data/kb/dev/set-19/tftactics_comps.json`（tier、站位 p1–p28、装备、carrousel）。
 
+## C2：神器/纹章 × 阵容适配度
+
+```bash
+npm run crawl:tierlist
+```
+
+- tftable `/item-tierlist`，SSR 解析 `__NEXT_DATA__` 的 `dataset.tabs`。
+- 输出：`data/kb/dev/set-19/item_tierlist.json`（strength、载体、搭配两件、窗口/样本量）。
+
 ## C3：KB 打包
 
 ```bash

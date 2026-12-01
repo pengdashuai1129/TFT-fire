@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from .build import KbManifest
-from .models import KbAugment, KbChampion, KbComps, KbItem, KbTrait
+from .models import KbAugment, KbChampion, KbComps, KbItem, KbItemTierList, KbTrait
 
 
 class KbLoadError(RuntimeError):
@@ -24,6 +24,7 @@ class KbBundle:
     comps: KbComps
     rules: dict[str, Any]
     tftactics_comps: dict[str, Any] | None = None
+    item_tierlist: KbItemTierList | None = None
 
 
 def _sha256(path: Path) -> str:
@@ -63,6 +64,11 @@ class FileKbRepository:
         if not isinstance(rules, dict):
             raise KbLoadError("rules.json must be an object")
         tftactics = self._read_json("tftactics_comps.json") if (self._dir / "tftactics_comps.json").exists() else None
+        tierlist = (
+            KbItemTierList.model_validate(self._read_json("item_tierlist.json"))
+            if (self._dir / "item_tierlist.json").exists()
+            else None
+        )
 
         return KbBundle(
             manifest=manifest,
@@ -73,6 +79,7 @@ class FileKbRepository:
             comps=comps,
             rules=rules,
             tftactics_comps=tftactics if isinstance(tftactics, dict) else None,
+            item_tierlist=tierlist,
         )
 
     def _safe_path(self, relative: str) -> Path:

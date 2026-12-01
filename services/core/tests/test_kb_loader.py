@@ -61,6 +61,14 @@ def _build(tmp_path: Path) -> Path:
         kb_version=202612011030,
         min_app_version="0.1.0",
         published_at=datetime(2026, 12, 1, 3, tzinfo=UTC),
+        extra_files={
+            "item_tierlist.json": {
+                "schema_version": 1,
+                "source_url": "https://example.test/item-tierlist",
+                "fetched_at": "2026-12-01T00:00:00Z",
+                "tabs": {"emblems": []},
+            }
+        },
     )
     return out_dir
 
@@ -72,6 +80,8 @@ def test_file_kb_repository_loads_and_verifies(tmp_path: Path) -> None:
     assert bundle.manifest.setNumber == 19
     assert bundle.manifest.dataUpdatedAt == datetime(2026, 12, 1, 2, tzinfo=UTC)
     assert bundle.rules["rules"][0]["id"] == "test.rule"
+    assert bundle.item_tierlist is not None
+    assert bundle.item_tierlist.tabs["emblems"] == []
 
 
 def test_corrupted_file_is_rejected(tmp_path: Path) -> None:
@@ -88,6 +98,7 @@ def test_kb_service_status(tmp_path: Path) -> None:
     assert status.loaded is True
     assert status.kb_version == 202612011030
     assert status.counts["comps"] == 0
+    assert status.counts["item_tierlist_rows"] == 0
 
     missing = KbService(None)
     assert missing.status().loaded is False

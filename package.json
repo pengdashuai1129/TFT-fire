@@ -27,6 +27,7 @@
     "crawl:datatft": "uv run --project services/core python tools/crawler/fetch_datatft.py",
     "crawl:tftable": "uv run --project services/core python tools/crawler/fetch_tftable.py",
     "crawl:tftactics": "node tools/crawler/extract_tftactics.mjs",
+    "crawl:tierlist": "uv run --project services/core python tools/crawler/fetch_item_tierlist.py",
     "build:kb": "uv run --project services/core --extra dev python tools/build_kb.py",
     "lint:js": "npm run lint --workspace @tft-fire/desktop",
     "lint": "npm run lint:js && npm run lint:py",

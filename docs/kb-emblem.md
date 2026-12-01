@@ -24,6 +24,7 @@
 | 6 | 强化符文 → 纹章 | 预判"这轮海克斯给纹章" | ❌ 357 个符文里 50 个文本涉及纹章，未结构化 |
 | 7 | 纹章载体规则 | 纹章给谁 | ❌ 需规则，非数据（见 §3.2） |
 | 8 | 城邦/特殊模式 | 三纹章局的来源 | ❌ 静态数据里没有，需用户点选或额外源 |
+| 9 | **神器/纹章 × 阵容适配度** | 直接给"这个纹章配这套阵容强多少" | ✅ 已接入：19 个纹章、21 个神器、111 条（见 §11） |
 
 **最小可用集**：1 + 2 + 4 + 5。缺 3 时用"变体里该破点的出现频率 × 名次"做代理；缺 6 时让用户点选"我这轮有纹章"。
 
@@ -188,7 +189,7 @@ K/DA 的计数是 **Σ 星级**：`members=9`，破点却排到 `21`，描述里
 分两层，先自动后人工：
 
 1. **属性层（可自动）**：纹章和成装都有 `effect_attributes`（如 `【ARMOR】+20【AD】+15%`），解析成属性向量后，与主 C 第 3 件 BIS 的属性向量比较，得到"等价几件装"的粗估。
-2. **机制层（人工 22 行）**：本命/触发类效果不在属性里（22 个纹章中只有心之钢含"本命"文本），标 `unit_synergy: { unit_id: tier }`。
+2. **机制层（已有现成数据）**：tftable `/item-tierlist` 直接给出"纹章 × 阵容"的 `strength`、推荐载体 `top_carrier_unit_id`、以及搭配的另外两件 `top_pair.item_ids`（见 §11）。本命这类文本效果仍需人工标 22 行补充。
 
 统一决策式（与阶段无关）：
 
@@ -201,3 +202,28 @@ score <= 0 → 不用，留背包
 ```
 
 `displaced_item_value` 可以直接用 `item_priorities.bis_item_ids` 的 necessity/priority 做代理。这样"给主 C"就不再是一条阶段规则，而是一个可比较的数。
+
+## 11. item-tierlist 数据集（已接入）
+
+来源 `https://tftable.cc/item-tierlist`（Next.js SSR，解析 `__NEXT_DATA__`）。
+
+**字段**：`dataset.tabs.{artifacts,emblems,anima-items}.rows[]` → `artifact_id` + `comps[]`（`comp_id` / `item_strength` / `top_carrier_unit_id` / `top_pair.item_ids`）；`metadata.generated_at` 与 `sub_metadata[tab].scope.{window_hours,min_sample,max_comps_per_artifact}`。
+
+**落库**：
+- 模型 `KbItemTierList` → `tabs: {tab: [KbTierRow]}`；
+- `strength = −item_strength`（正数 = 平均名次改善；实测 111 条全为负值）；
+- 产物 `data/kb/dev/set-19/item_tierlist.json`，`build_kb` 会自动打进 `item_tierlist.json`；
+- 命令 `npm run crawl:tierlist`，解析器 `src/tft_fire/kb/tierlist.py`。
+
+**怎么用**：
+- **定义型**：按 `strength` 排序取 Top 3 阵容，`strength` 即 `ΔV` 的代理；
+- **载体**：`top_carrier_unit_id` 直接给答案，可替代规则推断；
+- **装备位**：`top_pair.item_ids` 是"纹章作为第 3 件"时搭配的两件；pair 缺失说明样本里没有稳定搭配；
+- **分级**：站点 UI 的 质变/强力/可选 不在 payload，由 `max(strength)` 自切。当前 19 个纹章：≥1.3 有 6 个、1.0–1.3 有 5 个、0.6–1.0 有 7 个、<0.6 有 1 个。
+
+**口径注意**：
+- 24h 窗口 + `min_sample 50` + 每件最多 3 套阵容 → 短窗口噪声大，必须把 `generated_at` / `window_hours` 一起入库；
+- 22 个纹章里只有 19 个有数据；
+- 分数是"该纹章当第 3 件"的增益，不是"替换某件装备"的绝对差；严格比较仍要属性层。
+
+**验收（已过）**：`tests/test_item_tierlist.py` 覆盖符号翻转、同 comp 去重、scope/timestamp；`ruff` + `mypy` 全绿。

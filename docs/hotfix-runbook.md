@@ -17,6 +17,7 @@
 npm run crawl:datatft
 npm run crawl:tftable
 npm run crawl:tftactics
+npm run crawl:tierlist
 
 # 2. 构建（kbVersion 精确到分钟）
 npm run build:kb

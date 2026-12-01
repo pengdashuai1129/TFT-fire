@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -155,6 +155,46 @@ class KbCompEmblem(BaseModel):
     average_placement: float | None = None
     appearance_rate: float | None = None
     carriers: list[KbEmblemCarrier] = Field(default_factory=list)
+
+
+class KbTierPlacement(BaseModel):
+    """One (item, comp) row from tftable's item tier list."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    comp_id: str
+    # >0 表示平均名次改善。源站字段 item_strength 是负值（-1.57），这里取反，
+    # 保持"越大越好"的直觉，避免下游每处都要想起来加负号。
+    strength: float
+    carrier_unit_id: str | None = None
+    pair_item_ids: list[str] = Field(default_factory=list)
+
+
+class KbTierRow(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: str
+    placements: list[KbTierPlacement] = Field(default_factory=list)
+
+
+class KbItemTierList(BaseModel):
+    """item × comp 适配度（神器 / 纹章）。
+
+    源站 UI 的"质变/强力/可选"不在 payload 里，由消费方按 strength 分布推导，
+    所以这里只存原始分数，不做分级。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: int = 1
+    set_number: int | None = None
+    source: str = "tftable"
+    source_url: str
+    fetched_at: datetime
+    generated_at: datetime | None = None
+    scopes: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    tabs: dict[str, list[KbTierRow]] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
 
 
 class KbComp(BaseModel):
