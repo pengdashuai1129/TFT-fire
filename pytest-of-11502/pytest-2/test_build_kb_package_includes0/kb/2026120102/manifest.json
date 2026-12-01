@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "minAppVersion": "0.1.0",
+  "kbVersion": 2026120102,
+  "setNumber": 19,
+  "gamePatch": "19.1",
+  "publishedAt": "2026-12-01T07:50:56.117144Z",
+  "files": [
+    {
+      "path": "champions.json",
+      "size": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "items.json",
+      "size": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "augments.json",
+      "size": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "traits.json",
+      "size": 3,
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "comps.json",
+      "size": 225,
+      "sha256": "c970350086d05e209a9120bab6f0c673d3a0d6bfecc7a54be7145cc3e8bd5603"
+    },
+    {
+      "path": "rules.json",
+      "size": 365,
+      "sha256": "654db745b16a1d19317d989e5c8cf4106b5578df7b36facfa38556a563cd20b5"
+    },
+    {
+      "path": "tftactics_comps.json",
+      "size": 54,
+      "sha256": "586bdb77b4e9dc133f69e9ed7dabb776759d3c2c9a948bff6c6dc579cef14a61"
+    }
+  ]
+}

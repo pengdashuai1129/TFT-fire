@@ -3,16 +3,39 @@
 ## C1：datatft 基础层
 
 ```bash
-# 自动选择最高赛季
-npm run crawl:datatft
-
-# 指定赛季
+npm run crawl:datatft                  # 自动选择最高赛季
 npm run crawl:datatft -- --season 19
 ```
 
-输出：`data/kb/dev/set-<season>/kb.json`（已 gitignore）。
+输出：`data/kb/dev/set-<season>/kb.json`。
 
-- 赛季 JSON 的 URL hash 每次部署会变：脚本先抓 `datatft.com/comp/rank`，解析内联 `h5-data-preload` 的 `urls` 映射。
-- 归一化模型在 `services/core/src/tft_fire/kb/models.py`，核心逻辑在 `kb/datatft.py`。
-- 只使用 Python 标准库 + 项目已有 pydantic；不读游戏内存、不自动操作。
-- 网络请求只在发布端执行。
+## C2：tftable 攻略层
+
+```bash
+npm run crawl:tftable
+npm run crawl:tftable -- --limit 3     # 只抓前 3 套，调试用
+```
+
+- tftable 是 Next.js SSR，直接解析 `__NEXT_DATA__`；每套阵容一个详情页。
+- 输出：`data/kb/dev/set-19/comps.json`（核心棋子、变体、装备优先级矩阵、胜率）。
+
+## C2：tftactics 攻略层
+
+```bash
+npm run crawl:tftactics
+```
+
+- 数据以 `JSON.parse('[...]')` 内嵌在 `main.*.chunk.js`，用 acorn AST 提取，不需要 Playwright。
+- 输出：`data/kb/dev/set-19/tftactics_comps.json`（tier、站位 p1–p28、装备、carrousel）。
+
+## C3：KB 打包
+
+```bash
+npm run build:kb
+```
+
+- 输入：`data/kb/dev/set-19/{kb,comps,tftactics_comps}.json` + 内置 `rules.json`
+- 输出：`dist/kb/<kbVersion>/` 与稳定入口 `dist/kb/manifest.json`
+- manifest 含逐文件 size + sha256；规则先过 `rules.schema.json`。
+
+网络请求只在发布端执行；客户端只下载 KB 包。

@@ -8,7 +8,9 @@
 - ✅ M0：Electron 壳、Python sidecar、契约生成、托盘/配置/日志/预检、NSIS 安装包、CI
 - ✅ 设计定稿：规则 DSL、数据融合矩阵、性能预算、标定、降级/赛季空窗、ADR
 - ✅ C1：datatft 基础层爬虫（2026-12-01 实跑：94 棋子 / 156 装备 / 357 海克斯 / 49 羁绊，0 警告）
-- 🔜 **下一项：C2 攻略层爬虫（tftable / tftactics）**
+- ✅ C2：tftable 29 套阵容全详情；tftactics 33 套阵容（tier + 站位）
+- ✅ C3：KB 包 `2026120101`（7 文件，933,657 bytes，manifest + sha256）
+- 🔜 **下一项：C4 Core KB 加载（或先做 A1 截屏）**
 
 ## 阶段 A：采集与调试基础设施（M1 前置）
 
@@ -35,9 +37,9 @@
 | ID | 任务 | 交付物 | 依赖 | 验收 | 规模 | 状态 |
 |---|---|---|---|---|---|---|
 | C1 | datatft 基础层爬虫 | 赛季 JSON 定位、棋子/装备/海克斯/羁绊归一化 | — | ✅ 产物过 pydantic schema；实跑 94/156/357/49，0 警告 | M | ✅ |
-| C2 | 攻略层爬虫 | tftable SSR + 阵容详情；tftactics（Playwright） | — | 阵容/装备优先级入库 | M | ⬜ |
-| C3 | build_kb | 图标下载、模板生成、`rules.json`、manifest + sha256 | C1/C2 | 可重复构建同一 KB 版本 | M | ⬜ |
-| C4 | Core KB 加载 | 只读 active 目录、pydantic 模型、Repository | C3 | 断网读内置基线 | S | ⬜ |
+| C2 | 攻略层爬虫 | tftable SSR + 详情；tftactics bundle AST | — | ✅ tftable 29/29 详情；tftactics 33 套（tier + 站位） | M | ✅ |
+| C3 | build_kb | 基础层 + 攻略层 + `rules.json` → manifest + sha256 | C1/C2 | ✅ 7 文件 KB 包，sha256 校验通过 | M | ✅ |
+| C4 | Core KB 加载 | 只读 active 目录、pydantic 模型、Repository | C3 | 断网读内置基线 | S | 🔜 |
 | C5 | Main KB 更新器 | manifest 比对、staging、原子切换、回滚、reload | C4 | 改版本号自动更新；失败回滚 | M | ⬜ |
 | C6 | 规则解释器 | 白名单 DSL 求值、`DecisionService`、模板解释 | C3 | 规则回放测试通过；补丁只发 KB | M | ⬜ |
 | C7 | 持久化 | SQLAlchemy + Alembic；`match` / `suggestion` / `feedback` | B3 | 一局结束落库 | S | ⬜ |

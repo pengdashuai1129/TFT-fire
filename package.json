@@ -25,6 +25,9 @@
     "protocol:check": "node scripts/check-protocol.mjs",
     "version:check": "node scripts/check-versions.mjs",
     "crawl:datatft": "uv run --project services/core python tools/crawler/fetch_datatft.py",
+    "crawl:tftable": "uv run --project services/core python tools/crawler/fetch_tftable.py",
+    "crawl:tftactics": "node tools/crawler/extract_tftactics.mjs",
+    "build:kb": "uv run --project services/core --extra dev python tools/build_kb.py",
     "lint:js": "npm run lint --workspace @tft-fire/desktop",
     "lint": "npm run lint:js && npm run lint:py",
     "format": "prettier --write .",
@@ -33,6 +36,7 @@
     "package": "npm run package --workspace @tft-fire/desktop"
   },
   "devDependencies": {
+    "acorn": "^8.19.0",
     "json-schema-to-typescript": "^16.0.0"
   }
 }

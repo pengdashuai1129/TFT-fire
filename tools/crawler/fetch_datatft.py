@@ -10,35 +10,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
-import urllib.error
-import urllib.request
 from pathlib import Path
+
+from _http import fetch_text
 
 from tft_fire.kb.datatft import normalize_set, parse_season_urls, pick_season_url
 
 BASE = "https://www.datatft.com"
-USER_AGENT = "TFT-fire/0.1 (+https://github.com/pengdashuai1129/TFT-fire)"
-
-
-def fetch_text(url: str, attempts: int = 3) -> str:
-    last_error: Exception | None = None
-    for attempt in range(attempts):
-        try:
-            request = urllib.request.Request(
-                url,
-                headers={
-                    "User-Agent": USER_AGENT,
-                    "Accept": "text/html,application/json",
-                },
-            )
-            with urllib.request.urlopen(request, timeout=30) as response:
-                return response.read().decode("utf-8")
-        except (urllib.error.URLError, TimeoutError) as exc:
-            last_error = exc
-            if attempt + 1 < attempts:
-                time.sleep(1 + attempt)
-    raise RuntimeError(f"fetch failed: {url}: {last_error}")
 
 
 def main() -> int:

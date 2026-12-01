@@ -36,19 +36,23 @@ npm run dev
 
 ## 常用命令
 
-| 命令                     | 作用                                    |
-| ------------------------ | --------------------------------------- |
-| `npm run dev`            | 启动 Electron（自动拉起 sidecar）       |
-| `npm run build`          | 构建 main / preload / renderer          |
-| `npm run typecheck`      | TypeScript 类型检查                     |
-| `npm run lint`           | ESLint + ruff                           |
-| `npm run format:check`   | Prettier 检查                           |
-| `npm run test:py`        | 后端集成测试（真实启动 sidecar）        |
-| `npm run protocol:gen`   | pydantic → JSON Schema → TS 类型        |
-| `npm run protocol:check` | 契约漂移检查（CI 使用）                 |
-| `npm run version:check`  | 三处版本号一致性检查                    |
-| `npm run build:sidecar`  | PyInstaller 打包 Python sidecar         |
-| `npm run package`        | sidecar + NSIS 安装包（自动走国内镜像） |
+| 命令                      | 作用                                    |
+| ------------------------- | --------------------------------------- |
+| `npm run dev`             | 启动 Electron（自动拉起 sidecar）       |
+| `npm run build`           | 构建 main / preload / renderer          |
+| `npm run typecheck`       | TypeScript 类型检查                     |
+| `npm run lint`            | ESLint + ruff                           |
+| `npm run format:check`    | Prettier 检查                           |
+| `npm run test:py`         | 后端集成测试（真实启动 sidecar）        |
+| `npm run protocol:gen`    | pydantic → JSON Schema → TS 类型        |
+| `npm run protocol:check`  | 契约漂移检查（CI 使用）                 |
+| `npm run version:check`   | 三处版本号一致性检查                    |
+| `npm run crawl:datatft`   | 基础层：datatft 赛季 JSON → KB          |
+| `npm run crawl:tftable`   | 攻略层：tftable 阵容/装备优先级         |
+| `npm run crawl:tftactics` | 攻略层：tftactics 阵容 tier + 站位      |
+| `npm run build:kb`        | 生成带 manifest 的 KB 包到 `dist/kb/`   |
+| `npm run build:sidecar`   | PyInstaller 打包 Python sidecar         |
+| `npm run package`         | sidecar + NSIS 安装包（自动走国内镜像） |
 
 安装包输出：`dist/app/TFT-fire-<version>-setup.exe`。
 
@@ -88,6 +92,8 @@ docs/                设计与架构文档
 - [x] 契约：pydantic → JSON Schema → TS + 漂移检查
 - [x] 规则 DSL：`rules.json` + `rules.schema.json` + schema 校验测试
 - [x] C1 datatft 基础层爬虫：赛季 JSON 定位 → 归一化 KB（pydantic 校验）
+- [x] C2 攻略层：tftable 29 套全详情 + tftactics 33 套（tier/站位）
+- [x] C3 build_kb：基础层 + 攻略层 + 规则 → manifest + sha256
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS

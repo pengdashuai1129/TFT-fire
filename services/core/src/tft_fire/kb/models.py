@@ -81,3 +81,94 @@ class KbSet(BaseModel):
     items: list[KbItem]
     augments: list[KbAugment]
     traits: list[KbTrait]
+
+
+class KbCompTrait(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    units_required: int | None = None
+    icon: str | None = None
+
+
+class KbCompBuild(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int | None = None
+    items: list[str] = Field(default_factory=list)
+
+
+class KbCompCoreUnit(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    name: str | None = None
+    name_cn: str | None = None
+    name_en: str | None = None
+    cost: int | None = None
+    builds: list[KbCompBuild] = Field(default_factory=list)
+
+
+class KbCompVariant(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str | None = None
+    is_primary: bool = False
+    share: float | None = None
+    avg_placement: float | None = None
+    team_code: str | None = None
+    units: list[str] = Field(default_factory=list)
+    traits: list[KbCompTrait] = Field(default_factory=list)
+
+
+class KbScoredItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: str
+    necessity: float | None = None
+    priority_score: float | None = None
+
+
+class KbCompItemPriority(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    unit_id: str
+    unit_cost: int | None = None
+    unit_priority: float | None = None
+    bis_item_ids: list[str] = Field(default_factory=list)
+    buckets: dict[str, list[KbScoredItem]] = Field(default_factory=dict)
+
+
+class KbComp(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str
+    key: str
+    names: dict[str, str] = Field(default_factory=dict)
+    name_cn: str | None = None
+    name_en: str | None = None
+    title: str | None = None
+    cost: int | None = None
+    icon: str | None = None
+    average_placement: float | None = None
+    win_rate: float | None = None
+    wins: int | None = None
+    sample_size: int | None = None
+    core_units: list[KbCompCoreUnit] = Field(default_factory=list)
+    variants: list[KbCompVariant] = Field(default_factory=list)
+    item_priorities: list[KbCompItemPriority] = Field(default_factory=list)
+    source_url: str
+
+
+class KbComps(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: int = 1
+    set_number: int
+    patch: str | None = None
+    source: str
+    source_url: str
+    fetched_at: datetime
+    counts: dict[str, int] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+    comps: list[KbComp]

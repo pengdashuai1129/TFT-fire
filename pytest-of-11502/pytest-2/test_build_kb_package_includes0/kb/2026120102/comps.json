@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "set_number": 19,
+  "patch": "19.1",
+  "source": "test",
+  "source_url": "https://example.test/comps.json",
+  "fetched_at": "2026-12-01T00:00:00Z",
+  "counts": {},
+  "warnings": [],
+  "comps": []
+}
