@@ -49,6 +49,7 @@ class KbItem(BaseModel):
     recipe: list[str] = Field(default_factory=list)
     effect: str | None = None
     effect_attributes: str | None = None
+    granted_trait_id: str | None = None
     aliases: list[str] = Field(default_factory=list)
     external_ids: dict[str, int | str] = Field(default_factory=dict)
 
@@ -140,6 +141,22 @@ class KbCompItemPriority(BaseModel):
     buckets: dict[str, list[KbScoredItem]] = Field(default_factory=dict)
 
 
+class KbEmblemCarrier(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    unit_id: str
+    best: bool = False
+
+
+class KbCompEmblem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    item_id: str
+    average_placement: float | None = None
+    appearance_rate: float | None = None
+    carriers: list[KbEmblemCarrier] = Field(default_factory=list)
+
+
 class KbComp(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -158,6 +175,7 @@ class KbComp(BaseModel):
     core_units: list[KbCompCoreUnit] = Field(default_factory=list)
     variants: list[KbCompVariant] = Field(default_factory=list)
     item_priorities: list[KbCompItemPriority] = Field(default_factory=list)
+    emblems: list[KbCompEmblem] = Field(default_factory=list)
     source_url: str
 
 

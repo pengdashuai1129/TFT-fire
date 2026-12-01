@@ -17,3 +17,4 @@ class Settings:
     dev_docs: bool = False
     dev: bool = True
     max_frame_bytes: int = DEFAULT_MAX_FRAME_BYTES
+    kb_dir: str | None = None

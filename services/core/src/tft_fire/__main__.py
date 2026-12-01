@@ -19,6 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--port", type=int, default=0)
     parser.add_argument("--token", default=None)
     parser.add_argument("--max-frame-bytes", type=int, default=DEFAULT_MAX_FRAME_BYTES)
+    parser.add_argument("--kb-dir", default=os.environ.get("TFT_KB_DIR"), help="active KB directory")
     parser.add_argument(
         "--dev-docs",
         action="store_true",
@@ -36,6 +37,7 @@ def main() -> int:
         port=args.port,
         dev_docs=args.dev_docs,
         max_frame_bytes=args.max_frame_bytes,
+        kb_dir=args.kb_dir,
     )
     app = create_app(settings)
 

@@ -5,6 +5,7 @@ export type {
   FrameAckResponse,
   HealthResponse,
   HeartbeatPayload,
+  KbStatusResponse,
   StateSnapshot,
   SuggestionsResponse,
   WsEnvelope,
@@ -38,6 +39,18 @@ export interface CaptureResult {
   capturedAt: number
 }
 
+export interface KbStatus {
+  installedVersion: number | null
+  remoteVersion: number | null
+  setNumber: number | null
+  gamePatch: string | null
+  dataUpdatedAt: string | null
+  manifestUrl: string | null
+  lastCheckedAt: string | null
+  checking: boolean
+  error: string | null
+}
+
 export const IPC = {
   backendGet: 'backend:get-status',
   backendStatus: 'backend:status',
@@ -45,6 +58,8 @@ export const IPC = {
   overlayToggle: 'overlay:toggle',
   overlayVisible: 'overlay:visible',
   appInfo: 'app:info',
+  kbStatus: 'kb:get-status',
+  kbCheck: 'kb:check',
 } as const
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC]
@@ -55,4 +70,6 @@ export interface TftFireApi {
   capturePreview(): Promise<CaptureResult>
   toggleOverlay(): Promise<boolean>
   getAppInfo(): Promise<AppInfo>
+  getKbStatus(): Promise<KbStatus>
+  checkKbUpdate(): Promise<KbStatus>
 }

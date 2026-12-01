@@ -67,6 +67,16 @@ PAGES = {
                     },
                 }
             ],
+            "specialGroups": {
+                "emblems": [
+                    {
+                        "itemId": "DA_Mosher19_Emblem",
+                        "avgPlacement": 2.55,
+                        "appearanceRate": 0.0951,
+                        "carriers": [{"unit_id": "DA_Zeri19", "best": True}],
+                    }
+                ]
+            },
         }
     }
 }
@@ -108,6 +118,9 @@ def test_normalize_comps() -> None:
     assert comp.variants[0].traits[0].id == "DA_Jazz19"
     assert comp.item_priorities[0].bis_item_ids == ["DA_InfinityEdge"]
     assert comp.item_priorities[0].buckets["Core"][0].priority_score == 0.8
+    assert comp.emblems[0].item_id == "DA_Mosher19_Emblem"
+    assert comp.emblems[0].carriers[0].unit_id == "DA_Zeri19"
+    assert comp.emblems[0].carriers[0].best is True
 
     KbComps.model_validate(kb.model_dump(mode="json"))
 

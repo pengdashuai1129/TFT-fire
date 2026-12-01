@@ -16,10 +16,12 @@ from .models import (
     KbComp,
     KbCompBuild,
     KbCompCoreUnit,
+    KbCompEmblem,
     KbCompItemPriority,
     KbComps,
     KbCompTrait,
     KbCompVariant,
+    KbEmblemCarrier,
     KbScoredItem,
 )
 
@@ -183,6 +185,29 @@ def _item_priorities(composition: dict[str, Any]) -> list[KbCompItemPriority]:
     return rows
 
 
+def _emblems(composition: dict[str, Any]) -> list[KbCompEmblem]:
+    special = composition.get("specialGroups") or {}
+    rows = special.get("emblems") or []
+    result: list[KbCompEmblem] = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("itemId"):
+            continue
+        carriers = [
+            KbEmblemCarrier(unit_id=str(carrier["unit_id"]), best=bool(carrier.get("best")))
+            for carrier in row.get("carriers") or []
+            if isinstance(carrier, dict) and carrier.get("unit_id")
+        ]
+        result.append(
+            KbCompEmblem(
+                item_id=str(row["itemId"]),
+                average_placement=_float(row.get("avgPlacement")),
+                appearance_rate=_float(row.get("appearanceRate")),
+                carriers=carriers,
+            )
+        )
+    return result
+
+
 def normalize_comps(
     meta_props: dict[str, Any],
     pages: dict[str, dict[str, Any]],
@@ -236,6 +261,7 @@ def normalize_comps(
                 core_units=_core_units(overview),
                 variants=_variants(composition),
                 item_priorities=_item_priorities(composition),
+                emblems=_emblems(composition),
                 source_url=source_url,
             )
         )

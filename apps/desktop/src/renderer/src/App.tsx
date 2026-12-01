@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { AppInfo, BackendStatus, CaptureResult } from '@tft-fire/protocol'
+import type { AppInfo, BackendStatus, CaptureResult, KbStatus } from '@tft-fire/protocol'
 import { useBackendBridge, useBackendStore } from './stores/backend'
 
 const stateLabel: Record<BackendStatus['state'], string> = {
@@ -16,11 +16,14 @@ export function App() {
   const [overlayVisible, setOverlayVisible] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [kb, setKb] = useState<KbStatus | null>(null)
+  const [kbBusy, setKbBusy] = useState(false)
 
   useBackendBridge()
 
   useEffect(() => {
     void window.tftfire.getAppInfo().then(setInfo)
+    void window.tftfire.getKbStatus().then(setKb)
   }, [])
 
   const refresh = useCallback(async () => {
@@ -53,6 +56,18 @@ export function App() {
 
   const toggleOverlay = useCallback(async () => {
     setOverlayVisible(await window.tftfire.toggleOverlay())
+  }, [])
+
+  const checkKb = useCallback(async () => {
+    setKbBusy(true)
+    setError(null)
+    try {
+      setKb(await window.tftfire.checkKbUpdate())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setKbBusy(false)
+    }
   }, [])
 
   return (
@@ -105,7 +120,41 @@ export function App() {
               <dd>{info?.electron ?? '—'}</dd>
             </div>
           </dl>
-          <p className="hint">识别管线与知识库将在后续里程碑接入。</p>
+          <p className="hint">识别管线将在后续里程碑接入。</p>
+        </article>
+
+        <article className="card">
+          <h2>知识库（KB）</h2>
+          <dl>
+            <div>
+              <dt>本地版本</dt>
+              <dd>{kb?.installedVersion ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>远端版本</dt>
+              <dd>{kb?.remoteVersion ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Set / Patch</dt>
+              <dd>
+                {kb?.setNumber ?? '—'} / {kb?.gamePatch ?? '—'}
+              </dd>
+            </div>
+            <div>
+              <dt>数据时间</dt>
+              <dd>{kb?.dataUpdatedAt ? new Date(kb.dataUpdatedAt).toLocaleString() : '—'}</dd>
+            </div>
+            <div>
+              <dt>上次检查</dt>
+              <dd>{kb?.lastCheckedAt ? new Date(kb.lastCheckedAt).toLocaleTimeString() : '—'}</dd>
+            </div>
+          </dl>
+          {kb?.error && <p className="error">{kb.error}</p>}
+          <p className="hint">
+            {kb?.manifestUrl
+              ? `更新源：${kb.manifestUrl}`
+              : '未配置更新地址（config.json 的 kb.manifestUrl 或 TFT_KB_MANIFEST_URL）'}
+          </p>
         </article>
       </section>
 
@@ -118,6 +167,9 @@ export function App() {
         </button>
         <button className="secondary" onClick={() => void toggleOverlay()}>
           {overlayVisible ? '隐藏悬浮窗' : '显示悬浮窗'}
+        </button>
+        <button className="secondary" onClick={() => void checkKb()} disabled={kbBusy}>
+          {kbBusy ? '检查中…' : '检查知识库更新'}
         </button>
       </section>
 

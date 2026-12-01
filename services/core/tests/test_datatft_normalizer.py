@@ -67,6 +67,14 @@ RAW = {
             "nickname": "杀人剑",
             "jccname": "锐利之刃",
         },
+        {
+            "equipId": 104,
+            "key": "DA_Race_Test_Emblem",
+            "name": "测试纹章",
+            "type2": "zhuanzhi",
+            "effect": "获得【测试族】",
+            "searchNames": {"CN": ["测试纹章"]},
+        },
     ],
     "hexs19": [
         [
@@ -142,7 +150,7 @@ def test_normalize_set() -> None:
     assert kb.season == "19"
     assert kb.source_updated_at is not None
     assert kb.counts["champions"] == 1
-    assert kb.counts["items"] == 3
+    assert kb.counts["items"] == 4
     assert kb.counts["augments"] == 3
     assert kb.counts["traits"] == 2
 
@@ -156,6 +164,10 @@ def test_normalize_set() -> None:
     assert item.kind == "completed"
     assert item.recipe == ["DA_Component_A", "DA_Component_A"]
     assert "锐利之刃" in item.aliases
+
+    emblem = next(item for item in kb.items if item.id == "DA_Race_Test_Emblem")
+    assert emblem.kind == "emblem"
+    assert emblem.granted_trait_id == "DA_Race_Test"
 
     assert [augment.tier for augment in kb.augments] == ["silver", "gold", "prismatic"]
     assert any("unresolved recommended item 999" in warning for warning in kb.warnings)

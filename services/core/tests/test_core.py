@@ -74,6 +74,15 @@ async def _run_core() -> None:
             assert frame.status_code == 200
             assert frame.json()["bytes"] == 5
 
+            kb = await client.get(f"{base}/v1/kb/status", headers=headers)
+            assert kb.status_code == 200
+            assert kb.json()["loaded"] is False
+            assert kb.json()["error"]
+
+            reload = await client.post(f"{base}/v1/kb/reload", headers=headers)
+            assert reload.status_code == 200
+            assert reload.json()["loaded"] is False
+
         ws_url = f"ws://127.0.0.1:{handshake['port']}/v1/events"
 
         async with websockets.connect(ws_url, additional_headers=headers) as ws:

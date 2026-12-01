@@ -4,6 +4,7 @@ import {
   type AppInfo,
   type BackendStatus,
   type CaptureResult,
+  type KbStatus,
   type TftFireApi,
 } from '@tft-fire/protocol'
 
@@ -21,6 +22,10 @@ const api: TftFireApi = {
   toggleOverlay: () => ipcRenderer.invoke(IPC.overlayToggle) as Promise<boolean>,
 
   getAppInfo: () => ipcRenderer.invoke(IPC.appInfo) as Promise<AppInfo>,
+
+  getKbStatus: () => ipcRenderer.invoke(IPC.kbStatus) as Promise<KbStatus>,
+
+  checkKbUpdate: () => ipcRenderer.invoke(IPC.kbCheck) as Promise<KbStatus>,
 }
 
 contextBridge.exposeInMainWorld('tftfire', api)

@@ -8,6 +8,8 @@
 - [架构.md](docs/架构.md)：分层、契约、数据融合、性能、目录
 - [ROADMAP.md](docs/ROADMAP.md)：逐项推进表与当前进度
 - [hotfix-runbook.md](docs/hotfix-runbook.md)：热补更新流程与 SLA
+- [advice-model.md](docs/advice-model.md)：纹章/转职、重铸、三纹章局的决策模型
+- [kb-emblem.md](docs/kb-emblem.md)：纹章局算法、羁绊计数规则与数据缺口
 - [rules-dsl.md](docs/rules-dsl.md)：规则 DSL
 - [adr/](docs/adr/)：关键决策记录
 - [measurements/](docs/measurements/)：数据源实测快照
@@ -67,6 +69,13 @@ npm run backend:dev -- --dev-docs   # 打开 http://127.0.0.1:8765/docs
 curl http://127.0.0.1:8765/health
 ```
 
+## 知识库更新
+
+- 客户端启动后检查 KB manifest；运行中每 30 分钟一次；主窗可手动“检查知识库更新”。
+- 配置更新地址：`userData/config.json` 的 `kb.manifestUrl`，或环境变量 `TFT_KB_MANIFEST_URL`。
+- 下载校验通过后原子切换，并通知 Core 热加载；失败保留旧版本。
+- 发布侧流程与 SLA 见 [docs/hotfix-runbook.md](docs/hotfix-runbook.md)。
+
 ## 开发 / 便携数据目录
 
 ```bash
@@ -95,6 +104,9 @@ docs/                设计与架构文档
 - [x] C1 datatft 基础层爬虫：赛季 JSON 定位 → 归一化 KB（pydantic 校验）
 - [x] C2 攻略层：tftable 29 套全详情 + tftactics 33 套（tier/站位）
 - [x] C3 build_kb：基础层 + 攻略层 + 规则 → manifest + sha256
+- [x] C4 Core 加载 KB（sha256 校验 + status/reload API）
+- [x] C5 客户端热补更新（启动/30–60 分钟/手动，原子切换 + Core 热加载）
+- [x] 纹章数据：22 个纹章装备中 21 个映射到羁绊；159 条阵容纹章统计
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS

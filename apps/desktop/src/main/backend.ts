@@ -29,6 +29,7 @@ export class BackendManager {
   private status: BackendStatus = { state: 'starting' }
   private restarts = 0
   private stopped = false
+  private token: string | null = null
 
   current(): BackendStatus {
     return this.status
@@ -51,6 +52,7 @@ export class BackendManager {
       ...process.env,
       PYTHONUNBUFFERED: '1',
       PYTHONIOENCODING: 'utf-8',
+      TFT_KB_DIR: join(app.getPath('userData'), 'kb', 'active'),
       ...(app.isPackaged ? {} : { PYTHONPATH: join(coreDir, 'src') }),
     }
 
@@ -70,10 +72,28 @@ export class BackendManager {
 
   stop(): void {
     this.stopped = true
+    this.token = null
     const child = this.child
     this.child = null
     if (child && !child.killed) child.kill()
     this.emit({ state: 'stopped' })
+  }
+
+  async reloadKb(): Promise<boolean> {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      if (!this.status.baseUrl || !this.token) return false
+      try {
+        const response = await fetch(`${this.status.baseUrl}/v1/kb/reload`, {
+          method: 'POST',
+          headers: { 'X-TFT-Token': this.token },
+        })
+        if (response.ok) return true
+      } catch {
+        // Core may still be binding its socket; retry below.
+      }
+      await new Promise((resolve) => setTimeout(resolve, 400))
+    }
+    return false
   }
 
   private pythonExecutable(coreDir: string): string {
@@ -103,6 +123,7 @@ export class BackendManager {
     }
     if (typeof handshake.port !== 'number' || !handshake.token) return
 
+    this.token = handshake.token
     this.restarts = 0
     const baseUrl = `http://127.0.0.1:${handshake.port}`
     this.emit({

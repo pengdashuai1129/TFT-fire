@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from ..api.routes import (
     create_frames_router,
     create_health_router,
+    create_kb_router,
     create_state_router,
     create_suggestions_router,
 )
@@ -39,5 +40,6 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(create_state_router(container))
     app.include_router(create_frames_router(container))
     app.include_router(create_suggestions_router(container))
+    app.include_router(create_kb_router(container))
     app.include_router(create_events_router(container))
     return app

@@ -20,6 +20,7 @@ from tft_fire.api.schemas import (
     FrameAckResponse,
     HealthResponse,
     HeartbeatPayload,
+    KbStatusResponse,
     StateSnapshot,
     SuggestionsResponse,
     WsEnvelope,
@@ -32,6 +33,7 @@ MODELS: list[type[BaseModel]] = [
     ErrorPayload,
     HealthResponse,
     FrameAckResponse,
+    KbStatusResponse,
     SuggestionsResponse,
 ]
 

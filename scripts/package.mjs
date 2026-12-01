@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -21,6 +22,30 @@ run(
   desktopDir
 )
 run(process.execPath, [join(root, 'scripts', 'build-sidecar.mjs')], root)
+
+function prepareKbBaseline() {
+  const kbRoot = join(root, 'dist', 'kb')
+  const target = join(root, 'dist', 'pack', 'kb-baseline')
+  rmSync(target, { recursive: true, force: true })
+  mkdirSync(dirname(target), { recursive: true })
+
+  const manifestPath = join(kbRoot, 'manifest.json')
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+    const source = join(kbRoot, String(manifest.kbVersion))
+    if (typeof manifest.kbVersion === 'number' && existsSync(source)) {
+      cpSync(source, target, { recursive: true })
+      console.log(`kb baseline: ${source}`)
+      return
+    }
+  }
+
+  cpSync(join(desktopDir, 'resources', 'kb-baseline'), target, { recursive: true })
+  console.log('kb baseline: rules-only fallback (run `npm run build:kb` first for data)')
+}
+
+prepareKbBaseline()
+
 run(
   process.execPath,
   [

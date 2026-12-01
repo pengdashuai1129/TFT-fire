@@ -5,6 +5,7 @@ import { BackendManager, resolveCoreDir } from './backend'
 import { ConfigStore } from './config/store'
 import { installCrashHandlers } from './diagnostics/crash'
 import { registerIpc } from './ipc/register'
+import { KbUpdater } from './kb/updater'
 import { configureLogging, log } from './logging'
 import { runPreflight } from './preflight'
 import { createTray } from './tray/tray'
@@ -21,11 +22,13 @@ installCrashHandlers()
 
 const backend = new BackendManager()
 const configStore = new ConfigStore()
+const kbUpdater = new KbUpdater(backend, configStore)
 
 let mainWindow: BrowserWindow | null = null
 let overlayWindow: BrowserWindow | null = null
 let tray: Tray | null = null
 let quitting = false
+let kbStarted = false
 
 function attachMainWindow(win: BrowserWindow): void {
   win.on('close', (event) => {
@@ -87,6 +90,8 @@ if (!gotLock) {
       backend,
       toggleOverlay,
       appVersion: () => app.getVersion(),
+      getKbStatus: () => kbUpdater.status(),
+      checkKb: () => kbUpdater.check(true),
     })
 
     const preflight = runPreflight(resolveCoreDir())
@@ -106,6 +111,10 @@ if (!gotLock) {
       for (const win of BrowserWindow.getAllWindows()) {
         if (!win.isDestroyed()) win.webContents.send(IPC.backendStatus, status)
       }
+      if (status.state === 'ready' && !kbStarted) {
+        kbStarted = true
+        kbUpdater.start()
+      }
     })
 
     backend.start()
@@ -115,6 +124,7 @@ if (!gotLock) {
 
   app.on('before-quit', () => {
     quitting = true
+    kbUpdater.stop()
     backend.stop()
   })
 

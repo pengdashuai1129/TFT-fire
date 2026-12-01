@@ -10,8 +10,9 @@
 - ✅ C1：datatft 基础层爬虫（2026-12-01 实跑：94 棋子 / 156 装备 / 357 海克斯 / 49 羁绊，0 警告）
 - ✅ C2：tftable 29 套阵容全详情；tftactics 33 套阵容（tier + 站位）
 - ✅ C3：KB 包（7 文件，manifest + sha256；版本精确到分钟，支持热补）
-- ✅ 热补设计：`dataUpdatedAt` + 30–60 分钟检查频率 + [hotfix-runbook](hotfix-runbook.md)
-- 🔜 **下一项：C4 Core KB 加载 → C5 客户端热补更新器**
+- ✅ C4：Core 加载 active KB（sha256 校验、`/v1/kb/status`、`/v1/kb/reload`）
+- ✅ C5：客户端热补更新器（启动/30–60 分钟/手动；下载→校验→原子切换→Core 热加载，已用本地 HTTP 源端到端验证）
+- 🔜 **下一项：D2.5 纹章/转职决策模型**
 
 ## 阶段 A：采集与调试基础设施（M1 前置）
 
@@ -40,8 +41,8 @@
 | C1 | datatft 基础层爬虫 | 赛季 JSON 定位、棋子/装备/海克斯/羁绊归一化 | — | ✅ 产物过 pydantic schema；实跑 94/156/357/49，0 警告 | M | ✅ |
 | C2 | 攻略层爬虫 | tftable SSR + 详情；tftactics bundle AST | — | ✅ tftable 29/29 详情；tftactics 33 套（tier + 站位） | M | ✅ |
 | C3 | build_kb | 基础层 + 攻略层 + `rules.json` → manifest + sha256 | C1/C2 | ✅ 7 文件 KB 包，sha256 校验通过 | M | ✅ |
-| C4 | Core KB 加载 | 只读 active 目录、pydantic 模型、Repository | C3 | 断网读内置基线 | S | 🔜 |
-| C5 | Main KB 更新器（热补） | manifest 比对、staging、sha256、原子切换、回滚、reload；启动/30–60min/对局结束/patch 变化检查 | C4 | 源站更新后 ≤60 分钟自动更新；手动即时 | M | ⬜ |
+| C4 | Core KB 加载 | 只读 active 目录、sha256 校验、`/v1/kb/status|reload` | C3 | ✅ 断网读内置基线；状态/重载可用 | S | ✅ |
+| C5 | Main KB 更新器（热补） | manifest 比对、staging、sha256、原子切换、回滚、reload；启动/30–60min/手动 | C4 | ✅ 本地 HTTP 源端到端验证：旧版→新版→Core 热加载 | M | ✅ |
 | C5.1 | 发布侧热补流水线 | 定时 crawler + build_kb + 上传 + manifest；执行 [hotfix-runbook](hotfix-runbook.md) | C3 | 发布侧 15 分钟内产出新版本 | S | ⬜ |
 | C6 | 规则解释器 | 白名单 DSL 求值、`DecisionService`、模板解释 | C3 | 规则回放测试通过；补丁只发 KB | M | ⬜ |
 | C7 | 持久化 | SQLAlchemy + Alembic；`match` / `suggestion` / `feedback` | B3 | 一局结束落库 | S | ⬜ |
@@ -53,6 +54,8 @@
 |---|---|---|---|---|---|---|
 | D1 | 海克斯识别 | 图标模板 + 名字 OCR 模糊匹配 + 低置信点选 | C3/C6 | 10 次识别名字全对 | M | ⬜ |
 | D2 | 装备识别与合成 | 装备栏模板匹配、配方、按阵容给 carry 类建议 | C3/C8 | 散件→成品建议正确 | L | ⬜ |
+| D2.5 | 纹章/转职决策模型 | 纹章→羁绊、breakpoint 计数规则、scope、pivot 预算、携带者选择、重铸 EV、三纹章局；见 [advice-model](advice-model.md) / [kb-emblem](kb-emblem.md) | C3/D2 | 3 个场景测试：首海克斯转阵、5 阶段辅助/重铸、三纹章方案 | L | 🔜 |
+| D2.6 | 海克斯标签与模式规则 | augment→纹章/阵容标签、三纹章城邦规则 | D2.5 | 特殊模式能正确识别并调整建议 | M | ⬜ |
 | D3 | 经济规则 | 阈值启发式 + "未计入连胜"标注 | C6 | 4-1 前存钱等场景正确 | S | ⬜ |
 | D4 | 建议 UI 与事件 | ≤3 条、理由、置信度；事件驱动 + 自适应帧率 | D1/D2/D3 | P95 <1s；不刷屏 | M | ⬜ |
 | D5 | M2 端到端验收 | 回放 + 实机各 10 局 | D4 | 满足设计 §6 验收口径 | S | ⬜ |

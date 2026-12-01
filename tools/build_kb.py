@@ -76,10 +76,13 @@ def main() -> int:
         extra_files=extra_files,
     )
 
-    # The stable manifest URL points at the latest build.
+    # The stable manifest URL points at the latest build. Its file paths are
+    # relative to the immutable /<kbVersion>/ directory.
     Path(args.out).mkdir(parents=True, exist_ok=True)
+    stable_manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+    stable_manifest["basePath"] = str(manifest.kbVersion)
     (Path(args.out) / "manifest.json").write_text(
-        (out_dir / "manifest.json").read_text(encoding="utf-8"),
+        json.dumps(stable_manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
         newline="\n",
     )

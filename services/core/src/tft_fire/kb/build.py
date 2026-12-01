@@ -27,6 +27,7 @@ class KbManifest(BaseModel):
     gamePatch: str | None = None
     publishedAt: datetime
     dataUpdatedAt: datetime | None = None
+    basePath: str = ""
     files: list[KbManifestFile] = Field(default_factory=list)
 
 

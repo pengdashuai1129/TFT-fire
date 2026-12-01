@@ -229,6 +229,7 @@ def normalize_set(
             champion_by_chess_id[row["chessId"]] = champion
 
     traits: list[KbTrait] = []
+    trait_ids: set[str] = set()
     trait_by_id: dict[int, str] = {}
     trait_specs: tuple[tuple[TraitKind, list[Any], str], ...] = (
         ("race", trait_rows, "raceId"),
@@ -247,11 +248,14 @@ def normalize_set(
                     warnings.append(f"trait {trait_id}: unresolved member chessId {chess_id}")
                     continue
                 members.append(member.id)
-            breakpoints = [
-                entry["level"]
-                for entry in row.get("level") or []
-                if isinstance(entry, dict) and isinstance(entry.get("level"), int)
-            ]
+            # tftable/datatft can contain duplicated or unsorted breakpoints.
+            breakpoints = sorted(
+                {
+                    entry["level"]
+                    for entry in row.get("level") or []
+                    if isinstance(entry, dict) and isinstance(entry.get("level"), int)
+                }
+            )
             trait = KbTrait(
                 id=str(trait_id),
                 name=str(row.get("name") or trait_id),
@@ -264,8 +268,24 @@ def normalize_set(
                 external_ids={id_field: row[id_field]} if isinstance(row.get(id_field), int) else {},
             )
             traits.append(trait)
+            trait_ids.add(trait.id)
             if isinstance(row.get(id_field), int):
                 trait_by_id[row[id_field]] = trait.id
+
+    # Emblem items grant a trait. datatft ids look like DA_Mosher19_Emblem;
+    # casing can differ from the trait id (DA_IllBeats19 vs DA_Illbeats19).
+    trait_lookup = {trait_id.lower(): trait_id for trait_id in trait_ids}
+    for item in items:
+        if item.kind != "emblem":
+            continue
+        candidate = item.id
+        for suffix in ("_Emblem2", "_EmblemJgg", "_Emblem"):
+            if candidate.endswith(suffix):
+                candidate = candidate[: -len(suffix)]
+                break
+        matched = trait_lookup.get(candidate.lower())
+        if matched:
+            item.granted_trait_id = matched
 
     for champion, row in champion_rows:
         trait_refs: list[str] = []

@@ -25,6 +25,18 @@ export interface HeartbeatPayload {
   uptimeSeconds: number;
 }
 
+export interface KbStatusResponse {
+  loaded: boolean;
+  kbVersion?: number | null;
+  setNumber?: number | null;
+  gamePatch?: string | null;
+  dataUpdatedAt?: string | null;
+  counts?: {
+    [k: string]: number;
+  };
+  error?: string | null;
+}
+
 /**
  * Wire model for MatchState. This is the contract source for the TS types.
  */
