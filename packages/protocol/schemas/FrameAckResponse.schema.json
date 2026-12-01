@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "accepted": {
+      "type": "boolean"
+    },
+    "bytes": {
+      "type": "integer"
+    },
+    "ts": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "accepted",
+    "bytes"
+  ],
+  "title": "FrameAckResponse",
+  "type": "object"
+}

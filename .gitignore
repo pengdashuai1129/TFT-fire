@@ -1,0 +1,17 @@
+node_modules/
+out/
+dist/
+build/
+tmp/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ruff_cache/
+data/tft_fire.db
+data/kb/
+logs/
+*.log
+.DS_Store
+Thumbs.db

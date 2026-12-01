@@ -1,0 +1,37 @@
+{
+  "properties": {
+    "v": {
+      "default": 1,
+      "type": "integer"
+    },
+    "seq": {
+      "type": "integer"
+    },
+    "ts": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "state.snapshot",
+        "heartbeat",
+        "suggestion.created",
+        "recognition.debug",
+        "kb.update",
+        "health.degraded",
+        "error"
+      ],
+      "type": "string"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "type": "object"
+    }
+  },
+  "required": [
+    "seq",
+    "ts",
+    "type"
+  ],
+  "title": "WsEnvelope",
+  "type": "object"
+}

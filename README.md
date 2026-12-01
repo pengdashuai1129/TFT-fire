@@ -1,0 +1,83 @@
+# TFT-fire
+
+只读、只建议、不替用户操作的云顶之弈实时指导叠加层（Windows）。
+
+设计见 [docs/设计.md](docs/设计.md)，架构见 [docs/架构.md](docs/架构.md)。
+
+## 环境要求
+
+- Windows 10/11 x64
+- Node.js 20.19+（本机为 24）
+- Python 3.11+（本机为 3.12）
+- [uv](https://docs.astral.sh/uv/)
+
+## 首次运行
+
+```bash
+# 1. 安装前端依赖（Electron 走 npmmirror 镜像，见 .npmrc）
+npm install
+
+# 2. 创建 Python 虚拟环境并安装后端依赖
+npm run setup:py
+
+# 3. 启动（Electron 会自动拉起 Python sidecar）
+npm run dev
+```
+
+关闭主窗口不会退出：应用常驻托盘，可从托盘菜单显示/退出。
+
+## 常用命令
+
+| 命令                     | 作用                              |
+| ------------------------ | --------------------------------- |
+| `npm run dev`            | 启动 Electron（自动拉起 sidecar） |
+| `npm run build`          | 构建 main / preload / renderer    |
+| `npm run typecheck`      | TypeScript 类型检查               |
+| `npm run lint`           | ESLint + ruff                     |
+| `npm run format:check`   | Prettier 检查                     |
+| `npm run test:py`        | 后端集成测试（真实启动 sidecar）  |
+| `npm run protocol:gen`   | pydantic → JSON Schema → TS 类型  |
+| `npm run protocol:check` | 契约漂移检查（CI 使用）           |
+| `npm run build:sidecar`  | PyInstaller 打包 Python sidecar   |
+| `npm run package`        | sidecar + NSIS 安装包             |
+
+## 单独调试后端
+
+```bash
+# 固定端口 8765；Swagger 默认关闭
+npm run backend:dev
+npm run backend:dev -- --dev-docs   # 打开 http://127.0.0.1:8765/docs
+
+curl http://127.0.0.1:8765/health
+```
+
+## 开发 / 便携数据目录
+
+```bash
+# 配置与日志默认在 %APPDATA%/TFT-fire；可用环境变量覆盖
+TFT_USER_DATA_DIR=./tmp/userdata npm run preview
+```
+
+## 目录
+
+```
+apps/desktop/        Electron + React（main / preload / renderer / resources）
+services/core/       Python FastAPI sidecar（api → application → domain）
+packages/protocol/   契约：pydantic 生成的 TS 类型 + IPC 通道
+tools/               发布端脚本（爬虫 / KB / 模板生成）
+data/                开发期运行时数据（KB 基线在 apps/desktop/resources/kb-baseline）
+docs/                设计与架构文档
+```
+
+## 当前进度（M0）
+
+- [x] Electron 壳 + React 界面 + 透明悬浮窗 + 托盘常驻
+- [x] FastAPI sidecar：握手（动态端口 + token）、`/health`、`/v1/state`、`/v1/frames`、WS 事件
+- [x] 主进程工程化：日志、配置迁移、预检、崩溃捕获、IPC 拆分
+- [x] 契约：pydantic → JSON Schema → TS + 漂移检查
+- [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
+- [x] 截屏预览（优先游戏窗口）
+- [x] 打包链路：PyInstaller sidecar + electron-builder NSIS 配置
+- [ ] NSIS 安装包实测
+- [ ] 连续截屏 / 识别管线
+- [ ] KB 抓取与更新器

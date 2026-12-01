@@ -1,0 +1,32 @@
+{
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "service": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "protocolVersion": {
+      "type": "integer"
+    },
+    "pid": {
+      "type": "integer"
+    },
+    "uptimeSeconds": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "status",
+    "service",
+    "version",
+    "protocolVersion",
+    "pid",
+    "uptimeSeconds"
+  ],
+  "title": "HealthResponse",
+  "type": "object"
+}

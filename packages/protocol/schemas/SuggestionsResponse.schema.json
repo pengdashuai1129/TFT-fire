@@ -1,0 +1,13 @@
+{
+  "properties": {
+    "items": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "title": "SuggestionsResponse",
+  "type": "object"
+}

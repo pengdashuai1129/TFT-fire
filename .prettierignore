@@ -1,0 +1,11 @@
+node_modules/
+apps/desktop/out/
+apps/desktop/dist/
+services/core/.venv/
+services/core/dist/
+services/core/build/
+packages/protocol/src/generated.ts
+packages/protocol/schemas/
+data/
+docs/
+*.log

@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "uptimeSeconds": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "uptimeSeconds"
+  ],
+  "title": "HeartbeatPayload",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+  "name": "tft-fire",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TFT real-time coaching overlay",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "dev": "npm run dev --workspace @tft-fire/desktop",
+    "build": "npm run build --workspace @tft-fire/desktop",
+    "preview": "npm run preview --workspace @tft-fire/desktop",
+    "typecheck": "npm run typecheck --workspace @tft-fire/desktop",
+    "setup:py": "uv sync --project services/core",
+    "backend:dev": "node scripts/run-backend.mjs",
+    "test:py": "uv run --project services/core --extra dev pytest -q",
+    "lint:py": "cd services/core && uv run ruff check src tests",
+    "type:py": "cd services/core && uv run mypy",
+    "protocol:gen": "node scripts/gen-protocol.mjs",
+    "protocol:check": "node scripts/check-protocol.mjs",
+    "lint:js": "npm run lint --workspace @tft-fire/desktop",
+    "lint": "npm run lint:js && npm run lint:py",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build:sidecar": "node scripts/build-sidecar.mjs",
+    "package": "npm run package --workspace @tft-fire/desktop"
+  },
+  "devDependencies": {
+    "json-schema-to-typescript": "^16.0.0"
+  }
+}

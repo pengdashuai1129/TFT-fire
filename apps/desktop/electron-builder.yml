@@ -1,0 +1,26 @@
+appId: com.tftfire.desktop
+productName: TFT-fire
+directories:
+  output: ../../dist/app
+  buildResources: resources
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+  - from: ../../services/core/dist/tft-fire-core
+    to: backend
+
+win:
+  target:
+    - nsis
+  icon: resources/icon.png
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ${productName}-${version}-setup.${ext}
