@@ -8,23 +8,28 @@ jobs:
   check:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
+      # Electron's binary is not needed for typecheck/build/contract checks.
       - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - uses: astral-sh/setup-uv@v10
+
+      - run: uv sync --project services/core --extra dev
+
       - run: npm run protocol:check
       - run: npm run typecheck
       - run: npm run lint:js
       - run: npm run format:check
       - run: npm run build
 
-      - uses: astral-sh/setup-uv@v5
-
-      - run: uv sync --project services/core --extra dev
       - run: npm run lint:py
       - run: npm run type:py
       - run: npm run test:py
