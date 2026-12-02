@@ -19,6 +19,12 @@ const api: TftFireApi = {
 
   capturePreview: () => ipcRenderer.invoke(IPC.capturePreview) as Promise<CaptureResult>,
 
+  onCaptureFrame: (callback) => {
+    const listener = (_event: unknown, frame: CaptureResult) => callback(frame)
+    ipcRenderer.on(IPC.captureFrame, listener)
+    return () => ipcRenderer.removeListener(IPC.captureFrame, listener)
+  },
+
   toggleOverlay: () => ipcRenderer.invoke(IPC.overlayToggle) as Promise<boolean>,
 
   getAppInfo: () => ipcRenderer.invoke(IPC.appInfo) as Promise<AppInfo>,

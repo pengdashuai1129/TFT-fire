@@ -24,6 +24,7 @@ export function App() {
   useEffect(() => {
     void window.tftfire.getAppInfo().then(setInfo)
     void window.tftfire.getKbStatus().then(setKb)
+    return window.tftfire.onCaptureFrame(setPreview)
   }, [])
 
   const refresh = useCallback(async () => {
@@ -181,7 +182,7 @@ export function App() {
           <>
             <img src={preview.dataUrl} alt="screen preview" />
             <p className="hint">
-              {preview.name} · {preview.width}×{preview.height} ·{' '}
+              实时 · {preview.name} · {preview.width}×{preview.height} ·{' '}
               {new Date(preview.capturedAt).toLocaleTimeString()}
             </p>
           </>

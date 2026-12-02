@@ -2,6 +2,7 @@ import { app, BrowserWindow, Tray } from 'electron'
 import { join } from 'node:path'
 import { IPC } from '@tft-fire/protocol'
 import { BackendManager, resolveCoreDir } from './backend'
+import { CaptureLoop } from './capture-loop'
 import { ConfigStore } from './config/store'
 import { installCrashHandlers } from './diagnostics/crash'
 import { registerIpc } from './ipc/register'
@@ -23,6 +24,11 @@ installCrashHandlers()
 const backend = new BackendManager()
 const configStore = new ConfigStore()
 const kbUpdater = new KbUpdater(backend, configStore)
+const captureLoop = new CaptureLoop(backend, configStore, (frame) => {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed()) win.webContents.send(IPC.captureFrame, frame)
+  }
+})
 
 let mainWindow: BrowserWindow | null = null
 let overlayWindow: BrowserWindow | null = null
@@ -114,6 +120,7 @@ if (!gotLock) {
       if (status.state === 'ready' && !kbStarted) {
         kbStarted = true
         kbUpdater.start()
+        captureLoop.start()
       }
     })
 
@@ -124,6 +131,7 @@ if (!gotLock) {
 
   app.on('before-quit', () => {
     quitting = true
+    captureLoop.stop()
     kbUpdater.stop()
     backend.stop()
   })

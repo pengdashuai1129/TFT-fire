@@ -95,7 +95,7 @@ data/                开发期运行时数据（KB 基线在 apps/desktop/resour
 docs/                设计与架构文档
 ```
 
-## 当前进度（M0）
+## 当前进度（M0 + KB，下一步 V1 采集循环）
 
 - [x] Electron 壳 + React 界面 + 透明悬浮窗 + 托盘常驻
 - [x] FastAPI sidecar：握手（动态端口 + token）、`/health`、`/v1/state`、`/v1/frames`、WS 事件
@@ -109,6 +109,7 @@ docs/                设计与架构文档
 - [x] C5 客户端热补更新（启动/30–60 分钟/手动，原子切换 + Core 热加载）
 - [x] 纹章数据：22 个纹章装备中 21 个映射到羁绊；159 条阵容纹章统计
 - [x] 神器/纹章适配度：21 神器 + 19 纹章、111 条 placement（`item_tierlist.json`）
+- [x] V1 采集循环：主屏 2fps 截图 → Core，实时帧预览
 - [x] 安全基线：CSP、token 头鉴权（REST/WS）、帧大小上限、docs 默认关闭
 - [x] 截屏预览（优先游戏窗口）
 - [x] 打包链路：PyInstaller sidecar + electron-builder NSIS

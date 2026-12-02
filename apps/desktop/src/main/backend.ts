@@ -79,6 +79,24 @@ export class BackendManager {
     this.emit({ state: 'stopped' })
   }
 
+  async postFrame(jpeg: Buffer, ts: string): Promise<boolean> {
+    if (!this.status.baseUrl || !this.token) return false
+    try {
+      const response = await fetch(`${this.status.baseUrl}/v1/frames`, {
+        method: 'POST',
+        headers: {
+          'X-TFT-Token': this.token,
+          'Content-Type': 'image/jpeg',
+          'X-Frame-Ts': ts,
+        },
+        body: new Uint8Array(jpeg),
+      })
+      return response.ok
+    } catch {
+      return false
+    }
+  }
+
   async reloadKb(): Promise<boolean> {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       if (!this.status.baseUrl || !this.token) return false

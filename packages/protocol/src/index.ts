@@ -55,6 +55,7 @@ export const IPC = {
   backendGet: 'backend:get-status',
   backendStatus: 'backend:status',
   capturePreview: 'capture:preview',
+  captureFrame: 'capture:frame',
   overlayToggle: 'overlay:toggle',
   overlayVisible: 'overlay:visible',
   appInfo: 'app:info',
@@ -68,6 +69,7 @@ export interface TftFireApi {
   getBackendStatus(): Promise<BackendStatus>
   onBackendStatus(cb: (status: BackendStatus) => void): () => void
   capturePreview(): Promise<CaptureResult>
+  onCaptureFrame(cb: (frame: CaptureResult) => void): () => void
   toggleOverlay(): Promise<boolean>
   getAppInfo(): Promise<AppInfo>
   getKbStatus(): Promise<KbStatus>
